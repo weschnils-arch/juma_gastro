@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -19,8 +19,13 @@ function App() {
 
   useEffect(() => {
     let rafId: number | null = null;
+    let lastScrollTime = performance.now();
     
     const handleScroll = () => {
+      const scrollTime = performance.now();
+      const timeSinceLastScroll = scrollTime - lastScrollTime;
+      lastScrollTime = scrollTime;
+      
       setIsScrolled(window.scrollY > 50);
       
       // Parallax-Effekt für Problem & Lösung Sektion - optimiert für Performance
@@ -31,6 +36,11 @@ function App() {
         
         // Berechne Ziel-Offset - sehr minimal (nur 15% der Scroll-Distanz)
         const offset = (scrollPosition - sectionTop) * 0.15;
+        
+        // #region agent log
+        fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:34',message:'Scroll event - target offset calculated',data:{scrollPosition,sectionTop,calculatedOffset:offset,timeSinceLastScroll},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+        // #endregion
+        
         setTargetParallaxOffset(offset);
       }
     };
@@ -56,18 +66,49 @@ function App() {
 
   // Smooth easing für Parallax-Offset
   useEffect(() => {
+    let lastFrameTime = performance.now();
+    let frameCount = 0;
+    
     const smoothParallax = () => {
+      const currentTime = performance.now();
+      const frameDelta = currentTime - lastFrameTime;
+      lastFrameTime = currentTime;
+      frameCount++;
+      
       setParallaxOffset((prev) => {
         const diff = targetParallaxOffset - prev;
         // Ease-in-out mit Dämpfung für smooth movement
         const easing = 0.15; // Je kleiner, desto smoother (0.1-0.2 ist optimal)
-        return prev + diff * easing;
+        const newOffset = prev + diff * easing;
+        
+        // #region agent log
+        if (frameCount % 10 === 0) { // Log every 10th frame to avoid spam
+          fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:65',message:'Parallax easing update',data:{prevOffset:prev,targetOffset:targetParallaxOffset,newOffset,diff,easing,frameDelta},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+        }
+        // #endregion
+        
+        return newOffset;
       });
     };
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:68',message:'Smooth parallax effect initialized',data:{targetParallaxOffset,intervalType:'setInterval',intervalMs:16},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
+    // #endregion
     
     const interval = setInterval(smoothParallax, 16); // ~60fps
     return () => clearInterval(interval);
   }, [targetParallaxOffset]);
+
+  // Track parallaxOffset changes and actual DOM rendering
+  useEffect(() => {
+    const parallaxElement = document.getElementById('loesungen')?.querySelector('.absolute.inset-0.z-0') as HTMLElement;
+    if (parallaxElement) {
+      // #region agent log
+      const computedStyle = window.getComputedStyle(parallaxElement);
+      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:78',message:'Parallax offset state changed',data:{parallaxOffset,computedTransform:computedStyle.transform,hasTransition:computedStyle.transition !== 'none',transitionDuration:computedStyle.transitionDuration},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+      // #endregion
+    }
+  }, [parallaxOffset]);
 
   // Slideshow Timer - Auto-rotate every 6 seconds
   useEffect(() => {
@@ -117,14 +158,11 @@ function App() {
       
       {/* 1. Header / Navigation */}
       <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-[#FFFFF0]/90 backdrop-blur-xl py-4 shadow-lg' : 'bg-transparent py-8'}`}>
-        <div className="container mx-auto px-6 md:px-10 flex justify-between items-center">
-          {/* Monogram & Text Logo */}
-          <div className="flex items-center space-x-4 md:space-x-6 relative z-[60]">
-            <div className="flex items-center justify-center h-8 md:h-10">
-               <img src="/assets/brand/Monogram.webp" alt="JUMA Monogram" className="h-full object-contain" />
-            </div>
+        <div className="container mx-auto px-4 md:px-6 lg:px-10 flex justify-between items-center">
+          {/* Text Logo - aligned with hero text: matching hero section padding structure */}
+          <div className="flex items-center relative z-[60] lg:pl-8 xl:pl-16">
             <div className="h-8 md:h-10">
-              <img src="/assets/brand/Wordmark.webp" alt="JUMA" className="h-full object-contain" style={{ filter: 'brightness(0) saturate(100%) invert(12%) sepia(34%) saturate(1204%) hue-rotate(116deg) brightness(95%) contrast(101%)' }} />
+              <img src="/assets/brand/Wordmark.webp" alt="JUMA" className="h-full object-contain" style={{ filter: 'brightness(0)' }} />
             </div>
           </div>
 
@@ -248,17 +286,17 @@ function App() {
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
           <img 
-            src="/images/Juma_divider.webp" 
+            src="/images/divider_sections.webp" 
             alt="JUMA Divider" 
-            className="w-full h-auto max-h-24 md:max-h-32 object-contain"
+            className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
       </div>
 
       {/* 3. Unsere Lösungen für Ihre Gastlichkeit */}
       <section id="ambiente" className="py-24 md:py-32 lg:py-40 bg-[#FFFFF0]">
-        <div className="container mx-auto px-6 md:px-10">
-          <div className="max-w-5xl mx-auto mb-16 md:mb-24">
+        <div className="container mx-auto px-4 md:px-6 lg:px-10">
+          <div className="mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             <div className="inline-block bg-[#FFDD80]/20 px-6 py-2 rounded-full border border-[#FFDD80]/40 text-[#A87B00] text-[10px] tracking-[0.3em] uppercase font-bold mb-8">
               Unsere Lösungen für Ihre Gastlichkeit
             </div>
@@ -272,7 +310,7 @@ function App() {
           </div>
 
           {/* Feature Cards with Icons */}
-          <div className="grid md:grid-cols-3 gap-8 lg:gap-10 mb-12 md:mb-16">
+          <div className="grid md:grid-cols-3 gap-8 lg:gap-10 mb-12 md:mb-16 lg:pl-8 xl:pl-16">
             {[
               { 
                 number: "01",
@@ -332,7 +370,7 @@ function App() {
           }}
         >
           <img 
-            src="/images/DSCF0059_optimized.webp" 
+            src="/images/AdobeStock_319851343.jpeg" 
             alt="Luxury Hotel Lighting" 
             className="w-full h-[150%] object-cover"
           />
@@ -358,10 +396,9 @@ function App() {
 
             {/* Lösung */}
             <div className="space-y-8">
-              <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-white">
-                <span className="whitespace-nowrap">Wo Ihre Vision</span>
-                <br />
-                <span className="text-[#FFDD80] italic whitespace-nowrap">zu Licht wird.</span>
+              <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-white whitespace-nowrap">
+                <span>Wo Ihre Vision </span>
+                <span className="text-[#FFDD80] italic">zu Licht wird.</span>
               </h2>
               <p className="text-base sm:text-lg md:text-xl text-white/70 leading-relaxed font-light">
                 Bei JUMA realisieren wir maßgeschneiderte Lichtkonzepte, die perfekt auf Ihr Projekt abgestimmt sind. Jede Leuchte wird individuell gefertigt – von der ersten Beratung bis zur finalen Montage. So entstehen Räume, die Ihre Gäste verzaubern.
@@ -392,8 +429,8 @@ function App() {
         </div>
         
         <div className="container mx-auto px-6 md:px-10 relative z-10">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-24 md:mb-32 gap-10">
-            <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter leading-none text-left">
+          <div className="mb-16 md:mb-24">
+            <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter leading-none text-left mb-6 md:mb-8">
               Ihr Partner für <br />
               <span className="text-[#FFDD80] italic">exzellente Gastlichkeit.</span>
             </h2>
@@ -501,7 +538,7 @@ function App() {
             ].map((p, i) => (
               <div key={i} className="group relative rounded-[2.5rem] md:rounded-[3rem] overflow-hidden aspect-[3/4] shadow-2xl">
                 <img src={p.img} alt={p.name} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#003324] via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
                 <div className="absolute inset-0 p-8 sm:p-10 lg:p-12 flex flex-col justify-end text-white translate-y-6 group-hover:translate-y-0 transition-transform duration-700">
                   <h4 className="text-2xl sm:text-3xl font-antonio uppercase mb-4">{p.name}</h4>
                   <p className="text-sm sm:text-base text-white/70 font-light leading-relaxed">{p.desc}</p>
@@ -526,27 +563,67 @@ function App() {
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
           <img 
-            src="/images/Juma_divider.webp" 
+            src="/images/divider_sections.webp" 
             alt="JUMA Divider" 
-            className="w-full h-auto max-h-24 md:max-h-32 object-contain"
+            className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
       </div>
 
       {/* 7. PROZESS */}
       <section id="prozess" className="py-24 md:py-40 bg-[#FFFFF0]">
-        <div className="container mx-auto px-6 md:px-10">
-          <div className="mb-16 md:mb-24">
-            <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324] mb-10">
-              Von der Vision <br />
-              <span className="text-[#A87B00] italic">zur Realität.</span>
-            </h2>
-            <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light max-w-3xl">
-              Unser bewährter Prozess führt Sie Schritt für Schritt zu Ihrem individuellen Lichtkonzept.
-            </p>
+        <div className="container mx-auto px-4 md:px-6 lg:px-10">
+          {/* Headline and Image Section */}
+          <div className="grid lg:grid-cols-[50%_50%] gap-6 lg:gap-8 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
+            {/* Left Side: Headline & Text */}
+            <div className="space-y-8 md:space-y-10">
+              <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324]">
+                Von der Vision <br />
+                <span className="text-[#A87B00] italic">zur Realität.</span>
+              </h2>
+              <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light max-w-xl">
+                Unser bewährter Prozess führt Sie <br />
+                Schritt für Schritt zu Ihrem <br />
+                individuellen Lichtkonzept.
+              </p>
+            </div>
+            
+            {/* Right Side: Image */}
+            <div 
+              ref={(el) => {
+                if (el && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                  // #region agent log
+                  const rect = el.getBoundingClientRect();
+                  const container = el.closest('.container');
+                  const containerRect = container?.getBoundingClientRect();
+                  fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:551',message:'Image position measurement',data:{imageRight:rect.right,imageLeft:rect.left,imageWidth:rect.width,containerRight:containerRect?.right,containerLeft:containerRect?.left,containerWidth:containerRect?.width,windowWidth:window.innerWidth},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
+                  // #endregion
+                }
+              }}
+              className="relative w-full max-w-[552px] aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
+            >
+              <img 
+                src="/images/prozess-image.webp" 
+                alt="JUMA Prozess" 
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          {/* All Four Cards Below */}
+          <div 
+            ref={(el) => {
+              if (el && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                // #region agent log
+                const rect = el.getBoundingClientRect();
+                const lastCard = el.querySelector(':last-child');
+                const lastCardRect = lastCard?.getBoundingClientRect();
+                fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:561',message:'Cards grid position measurement',data:{cardsRight:rect.right,cardsLeft:rect.left,cardsWidth:rect.width,lastCardRight:lastCardRect?.right,lastCardLeft:lastCardRect?.left,windowWidth:window.innerWidth},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'B'})}).catch(()=>{});
+                // #endregion
+              }
+            }}
+            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 lg:pl-8 xl:pl-16"
+          >
             {[
               { 
                 title: "Beratung & Konzept", 
@@ -642,18 +719,39 @@ function App() {
                 {/* JUMA Monogram über dem linken Foto */}
                 <div className="mb-4 flex justify-center">
                   <img 
-                    src="/assets/brand/Monogram.webp" 
+                    src="/images/Monogram.webp" 
                     alt="JUMA Monogram" 
                     className="h-12 sm:h-16 md:h-20 object-contain"
                     style={{ filter: 'brightness(0) saturate(100%) invert(12%) sepia(34%) saturate(1204%) hue-rotate(116deg) brightness(95%) contrast(101%)' }}
                   />
                 </div>
                 <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl translate-y-8 sm:translate-y-12">
-                  <img src={encodeURI("/images/Mohammad Juma_optimized.webp")} alt="Mohammad Juma" className="w-full h-full object-cover" />
+                  <img src="/images/Mohammad Juma_optimized.webp" alt="Mohammad Juma" className="w-full h-full object-cover" />
                 </div>
               </div>
               <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl">
-                <img src={encodeURI("/images/Altes Geschäft.webp")} alt="Juma Historisches Geschäft" className="w-full h-full object-cover" />
+                <img 
+                  src="/images/Altes_Geschaeft.webp" 
+                  alt="Juma Historisches Geschäft" 
+                  className="w-full h-full object-cover"
+                  onLoad={(e) => {
+                    // #region agent log
+                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image loaded successfully',data:{src:(e.target as HTMLImageElement).src,currentSrc:(e.target as HTMLImageElement).currentSrc,complete:(e.target as HTMLImageElement).complete,naturalWidth:(e.target as HTMLImageElement).naturalWidth,naturalHeight:(e.target as HTMLImageElement).naturalHeight},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
+                    // #endregion
+                  }}
+                  onError={(e) => {
+                    // #region agent log
+                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image load error',data:{src:(e.target as HTMLImageElement).src,currentSrc:(e.target as HTMLImageElement).currentSrc,error:'Failed to load'},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'B'})}).catch(()=>{});
+                    // #endregion
+                  }}
+                  ref={(img) => {
+                    if (img) {
+                      // #region agent log
+                      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image ref mounted',data:{src:img.src,currentSrc:img.currentSrc,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,complete:img.complete},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'C'})}).catch(()=>{});
+                      // #endregion
+                    }
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -743,9 +841,9 @@ function App() {
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
           <img 
-            src="/images/Juma_divider.webp" 
+            src="/images/divider_sections.webp" 
             alt="JUMA Divider" 
-            className="w-full h-auto max-h-24 md:max-h-32 object-contain"
+            className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
       </div>
@@ -754,6 +852,7 @@ function App() {
       <section id="kontakt" className="py-24 md:py-40 bg-[#FFFFF0]">
         <div className="container mx-auto px-6 md:px-10">
           <div className="max-w-6xl mx-auto bg-[#003324] rounded-[3rem] md:rounded-[6rem] overflow-hidden shadow-2xl flex flex-col lg:flex-row">
+            {/* Left Side: Text and Image */}
             <div className="lg:w-1/2 p-10 sm:p-12 md:p-20 text-white flex flex-col justify-center">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl tracking-tighter mb-8 text-white">
                 Lassen Sie uns <br />
@@ -762,8 +861,18 @@ function App() {
               <p className="text-base sm:text-lg md:text-xl text-white/60 font-light mb-12">
                 Wir freuen uns darauf, Ihr Projekt zum Leuchten zu bringen.
               </p>
+              
+              {/* Photo below headline */}
+              <div className="rounded-2xl md:rounded-3xl overflow-hidden shadow-xl">
+                <img 
+                  src="/images/kontakt-image.webp" 
+                  alt="JUMA Kontakt" 
+                  className="w-full h-auto object-cover"
+                />
+              </div>
             </div>
             
+            {/* Right Side: Contact Form */}
             <div className="lg:w-1/2 bg-transparent p-10 sm:p-12 md:p-20">
               <form className="space-y-6 sm:space-y-8">
                 <div>
