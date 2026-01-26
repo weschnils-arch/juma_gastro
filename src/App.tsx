@@ -310,7 +310,7 @@ function App() {
         {/* Parallax Background Image - bewegt sich mit Scrollen */}
         <div
           ref={parallaxRef}
-          className="absolute inset-0 z-0"
+          className="absolute w-full -top-[25%] h-[150%] z-0"
           style={{
             willChange: 'transform',
             backfaceVisibility: 'hidden',
@@ -321,7 +321,7 @@ function App() {
           <img
             src="/images/AdobeStock_319851343.jpeg"
             alt="Luxury Hotel Lighting"
-            className="w-full h-[150%] object-cover"
+            className="w-full h-full object-cover"
           />
         </div>
 
