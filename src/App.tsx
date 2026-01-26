@@ -572,14 +572,13 @@ function App() {
 
       {/* 7. PROZESS */}
       <section id="prozess" className="py-24 md:py-40 bg-[#FFFFF0]">
-        <div className="container mx-auto px-4 md:px-6 lg:px-10">
+        <div className="container mx-auto px-4 md:px-6 lg:px-10 max-w-7xl">
           {/* Headline and Image Section */}
-          <div className="grid lg:grid-cols-[40%_60%] gap-6 lg:gap-8 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
+          <div className="grid lg:grid-cols-[40%_60%] gap-6 lg:gap-12 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             {/* Left Side: Headline & Text */}
             <div className="space-y-8 md:space-y-10">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324]">
-                Von der Vision <br />
-                <span className="text-[#A87B00] italic">zur Realität.</span>
+                <span className="whitespace-nowrap">Von der Vision</span> <span className="text-[#A87B00] italic">zur Realität.</span>
               </h2>
               <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light max-w-xl">
                 Unser bewährter Prozess führt Sie <br />
@@ -600,7 +599,7 @@ function App() {
                   // #endregion
                 }
               }}
-              className="relative w-full ml-auto aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
+              className="relative w-full max-w-[500px] ml-auto aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
             >
               <img 
                 src="/images/prozess-image.webp" 
@@ -716,15 +715,6 @@ function App() {
             
             <div className="grid grid-cols-2 gap-4 sm:gap-6 relative">
               <div className="flex flex-col">
-                {/* JUMA Monogram über dem linken Foto */}
-                <div className="mb-4 flex justify-center">
-                  <img 
-                    src="/images/Monogram.webp" 
-                    alt="JUMA Monogram" 
-                    className="h-12 sm:h-16 md:h-20 object-contain"
-                    style={{ filter: 'brightness(0) saturate(100%) invert(12%) sepia(34%) saturate(1204%) hue-rotate(116deg) brightness(95%) contrast(101%)' }}
-                  />
-                </div>
                 <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl translate-y-8 sm:translate-y-12">
                   <img src="/images/Mohammad Juma_optimized.webp" alt="Mohammad Juma" className="w-full h-full object-cover" />
                 </div>
