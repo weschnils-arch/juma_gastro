@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [parallaxOffset, setParallaxOffset] = useState(0);
-  const [targetParallaxOffset, setTargetParallaxOffset] = useState(0);
+  const parallaxRef = useRef<HTMLDivElement>(null);
   const [visibleCards, setVisibleCards] = useState<Set<number>>(new Set());
 
   const heroSlides = [
@@ -19,96 +18,47 @@ function App() {
 
   useEffect(() => {
     let rafId: number | null = null;
-    let lastScrollTime = performance.now();
-    
+
     const handleScroll = () => {
-      const scrollTime = performance.now();
-      const timeSinceLastScroll = scrollTime - lastScrollTime;
-      lastScrollTime = scrollTime;
-      
       setIsScrolled(window.scrollY > 50);
-      
-      // Parallax-Effekt für Problem & Lösung Sektion - optimiert für Performance
-      const problemSection = document.getElementById('loesungen');
-      if (problemSection) {
-        const scrollPosition = window.scrollY;
-        const sectionTop = problemSection.offsetTop;
-        
-        // Berechne Ziel-Offset - sehr minimal (nur 15% der Scroll-Distanz)
-        const offset = (scrollPosition - sectionTop) * 0.15;
-        
-        // #region agent log
-        fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:34',message:'Scroll event - target offset calculated',data:{scrollPosition,sectionTop,calculatedOffset:offset,timeSinceLastScroll},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-        // #endregion
-        
-        setTargetParallaxOffset(offset);
+
+      if (!parallaxRef.current) return;
+
+      const section = document.getElementById('loesungen');
+      if (!section) return;
+
+      const rect = section.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      // Only animate if section is in or near viewport
+      if (rect.top < viewportHeight && rect.bottom > 0) {
+        // Calculate offset based on section position relative to viewport
+        // Moving somewhat slower than scroll for parallax effect
+        const speed = 0.15;
+        const offset = (rect.top) * speed;
+
+        parallaxRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
       }
     };
-    
-    const optimizedScroll = () => {
+
+    const onScroll = () => {
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
           handleScroll();
           rafId = null;
         });
       }
     };
-    
-    window.addEventListener('scroll', optimizedScroll, { passive: true });
-    handleScroll(); // Initial call
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // Initial call
+    handleScroll();
+
     return () => {
-      window.removeEventListener('scroll', optimizedScroll);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
-
-  // Smooth easing für Parallax-Offset
-  useEffect(() => {
-    let lastFrameTime = performance.now();
-    let frameCount = 0;
-    
-    const smoothParallax = () => {
-      const currentTime = performance.now();
-      const frameDelta = currentTime - lastFrameTime;
-      lastFrameTime = currentTime;
-      frameCount++;
-      
-      setParallaxOffset((prev) => {
-        const diff = targetParallaxOffset - prev;
-        // Ease-in-out mit Dämpfung für smooth movement
-        const easing = 0.15; // Je kleiner, desto smoother (0.1-0.2 ist optimal)
-        const newOffset = prev + diff * easing;
-        
-        // #region agent log
-        if (frameCount % 10 === 0) { // Log every 10th frame to avoid spam
-          fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:65',message:'Parallax easing update',data:{prevOffset:prev,targetOffset:targetParallaxOffset,newOffset,diff,easing,frameDelta},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-        }
-        // #endregion
-        
-        return newOffset;
-      });
-    };
-    
-    // #region agent log
-    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:68',message:'Smooth parallax effect initialized',data:{targetParallaxOffset,intervalType:'setInterval',intervalMs:16},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-    // #endregion
-    
-    const interval = setInterval(smoothParallax, 16); // ~60fps
-    return () => clearInterval(interval);
-  }, [targetParallaxOffset]);
-
-  // Track parallaxOffset changes and actual DOM rendering
-  useEffect(() => {
-    const parallaxElement = document.getElementById('loesungen')?.querySelector('.absolute.inset-0.z-0') as HTMLElement;
-    if (parallaxElement) {
-      // #region agent log
-      const computedStyle = window.getComputedStyle(parallaxElement);
-      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:78',message:'Parallax offset state changed',data:{parallaxOffset,computedTransform:computedStyle.transform,hasTransition:computedStyle.transition !== 'none',transitionDuration:computedStyle.transitionDuration},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
-      // #endregion
-    }
-  }, [parallaxOffset]);
 
   // Slideshow Timer - Auto-rotate every 6 seconds
   useEffect(() => {
@@ -155,7 +105,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#FFFFF0] text-[#003324] font-manrope selection:bg-[#FFDD80] selection:text-[#003324] overflow-x-hidden">
-      
+
       {/* 1. Header / Navigation */}
       <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-[#FFFFF0]/90 backdrop-blur-xl py-4 shadow-lg' : 'bg-transparent py-8'}`}>
         <div className="container mx-auto px-4 md:px-6 lg:px-10 flex justify-between items-center">
@@ -175,7 +125,7 @@ function App() {
           </nav>
 
           {/* Animated Burger Menu Button */}
-          <button 
+          <button
             onClick={toggleMobileMenu}
             className="xl:hidden relative z-[60] w-10 h-10 flex flex-col justify-center items-center space-y-1.5 focus:outline-none"
             aria-label="Toggle Menu"
@@ -190,17 +140,17 @@ function App() {
         <div className={`fixed inset-0 bg-[#FFFFF0] z-50 flex flex-col items-center justify-center transition-all duration-500 ease-in-out ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none translate-y-[-20px]'}`}>
           <nav className="flex flex-col items-center space-y-8 text-lg md:text-2xl tracking-[0.2em] uppercase font-light text-[#003324]">
             {navLinks.map((link) => (
-              <a 
-                key={link.name} 
-                href={link.href} 
+              <a
+                key={link.name}
+                href={link.href}
                 onClick={toggleMobileMenu}
                 className="hover:font-bold hover:text-[#A87B00] transition-all duration-300"
               >
                 {link.name}
               </a>
             ))}
-            <a 
-              href="#kontakt" 
+            <a
+              href="#kontakt"
               onClick={toggleMobileMenu}
               className="bg-[#A87B00] text-white px-10 py-4 rounded-full font-bold shadow-xl"
             >
@@ -214,7 +164,7 @@ function App() {
       <section className="relative min-h-[85vh] flex items-center p-4 md:p-6 lg:p-10 mt-20 md:mt-24">
         <div className="container mx-auto w-full">
           <div className="grid lg:grid-cols-[52%_48%] gap-8 lg:gap-12 items-center">
-            
+
             {/* Left Side: Hero Text & CTA (52%) */}
             <div className="space-y-8 md:space-y-10 lg:pl-8 xl:pl-16">
               {/* H1 - Main Headline */}
@@ -223,22 +173,22 @@ function App() {
                 <br />
                 <span className="text-[#A87B00] text-5xl sm:text-6xl md:text-7xl lg:text-[72px]">für Ihr Ambiente.</span>
               </h1>
-              
+
               {/* Subheadline */}
               <p className="text-base sm:text-lg md:text-xl lg:text-[22px] text-[#2C2C2C] leading-[1.7] font-light max-w-[500px]">
                 Exklusive Lichtkonzepte, die Ihre Gäste verzaubern. Von der ersten Beratung bis zur finalen Montage – wir realisieren die Beleuchtung, die Ihr Hotel oder Restaurant einzigartig macht.
               </p>
-              
+
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 pt-4 md:pt-6">
-                <a 
-                  href="#kontakt" 
+                <a
+                  href="#kontakt"
                   className="bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-lg cursor-pointer"
                 >
                   PROJEKTANFRAGE STARTEN
                 </a>
-                <a 
-                  href="#loesungen" 
+                <a
+                  href="#loesungen"
                   className="border-2 border-[#003324] text-[#003324] px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/10 transition-all duration-300 cursor-pointer"
                 >
                   Mehr erfahren
@@ -250,13 +200,13 @@ function App() {
             <div className="relative h-[500px] md:h-[600px] lg:h-[700px] xl:h-[750px] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
               {/* Slideshow Images */}
               {heroSlides.map((slide, index) => (
-                <div 
+                <div
                   key={index}
                   className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${index === currentSlide ? 'opacity-100' : 'opacity-0'}`}
                 >
-                  <img 
-                    src={slide} 
-                    alt={`JUMA Slide ${index + 1}`} 
+                  <img
+                    src={slide}
+                    alt={`JUMA Slide ${index + 1}`}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -268,11 +218,10 @@ function App() {
                   <button
                     key={index}
                     onClick={() => setCurrentSlide(index)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      index === currentSlide 
-                        ? 'bg-[#A87B00] w-8' 
-                        : 'bg-white/50 hover:bg-white/80'
-                    }`}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentSlide
+                      ? 'bg-[#A87B00] w-8'
+                      : 'bg-white/50 hover:bg-white/80'
+                      }`}
                     aria-label={`Go to slide ${index + 1}`}
                   />
                 ))}
@@ -285,9 +234,9 @@ function App() {
       {/* JUMA Divider - Zwischen Hero und 2. Sektion */}
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
-          <img 
-            src="/images/divider_sections.webp" 
-            alt="JUMA Divider" 
+          <img
+            src="/images/divider_sections.webp"
+            alt="JUMA Divider"
             className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
@@ -312,21 +261,21 @@ function App() {
           {/* Feature Cards with Icons */}
           <div className="grid md:grid-cols-3 gap-8 lg:gap-10 mb-12 md:mb-16 lg:pl-8 xl:pl-16">
             {[
-              { 
+              {
                 number: "01",
-                title: "Maximale Individualität", 
+                title: "Maximale Individualität",
                 text: "Jede Leuchte ein Unikat, gefertigt nach Ihren Entwürfen und Maßen. Keine Standardlösungen – nur maßgeschneiderte Perfektion.",
                 icon: "✨"
               },
-              { 
+              {
                 number: "02",
-                title: "Absolute Zuverlässigkeit", 
+                title: "Absolute Zuverlässigkeit",
                 text: "Als Familienunternehmen in dritter Generation stehen wir für Termintreue und höchste Qualität in jedem Projekt.",
                 icon: "✓"
               },
-              { 
+              {
                 number: "03",
-                title: "Ganzheitlicher Service", 
+                title: "Ganzheitlicher Service",
                 text: "Von der Planung bis zur Montage – ein kompetenter Ansprechpartner für alle Phasen Ihres Projekts.",
                 icon: "🤝"
               }
@@ -343,13 +292,13 @@ function App() {
 
           {/* Secondary CTA */}
           <div className="text-center">
-            <a 
-              href="#leistungen" 
+            <a
+              href="#leistungen"
               className="inline-flex items-center space-x-4 bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-lg group"
             >
               <span>Unsere Leistungen entdecken</span>
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-all">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
               </div>
             </a>
           </div>
@@ -359,7 +308,7 @@ function App() {
       {/* 4. Problem & Lösung */}
       <section id="loesungen" className="relative py-24 md:py-40 text-white overflow-hidden">
         {/* Parallax Background Image - bewegt sich mit Scrollen */}
-        <div 
+        <div
           className="absolute inset-0 z-0"
           style={{
             transform: `translate3d(0, ${parallaxOffset}px, 0)`,
@@ -369,16 +318,16 @@ function App() {
             transition: 'transform 0.1s cubic-bezier(0.4, 0, 0.2, 1)'
           }}
         >
-          <img 
-            src="/images/AdobeStock_319851343.jpeg" 
-            alt="Luxury Hotel Lighting" 
+          <img
+            src="/images/AdobeStock_319851343.jpeg"
+            alt="Luxury Hotel Lighting"
             className="w-full h-[150%] object-cover"
           />
         </div>
-        
+
         {/* Darker Overlay for Text Readability */}
         <div className="absolute inset-0 bg-[#2C2C2C]/85 z-[1]"></div>
-        
+
         {/* Content */}
         <div className="container mx-auto px-6 md:px-10 relative z-[2]">
           <div className="max-w-4xl mx-auto space-y-16 md:space-y-24">
@@ -404,8 +353,8 @@ function App() {
                 Bei JUMA realisieren wir maßgeschneiderte Lichtkonzepte, die perfekt auf Ihr Projekt abgestimmt sind. Jede Leuchte wird individuell gefertigt – von der ersten Beratung bis zur finalen Montage. So entstehen Räume, die Ihre Gäste verzaubern.
               </p>
               <div className="pt-6">
-                <a 
-                  href="#kontakt" 
+                <a
+                  href="#kontakt"
                   className="inline-block bg-[#A87B00] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#FFDD80] hover:text-[#003324] hover:scale-[1.02] transition-all duration-300 shadow-lg"
                 >
                   Jetzt Projekt starten
@@ -420,14 +369,14 @@ function App() {
       <section id="leistungen" className="py-24 md:py-40 bg-[#003324] text-white overflow-hidden relative">
         {/* Schräger Divider oben in Grün */}
         <div className="absolute top-0 left-0 w-full h-24 md:h-32 z-0">
-          <div 
+          <div
             className="w-full h-full bg-[#003324]"
             style={{
               clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 80%)'
             }}
           ></div>
         </div>
-        
+
         <div className="container mx-auto px-6 md:px-10 relative z-10">
           <div className="mb-16 md:mb-24">
             <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter leading-none text-left mb-6 md:mb-8">
@@ -441,8 +390,8 @@ function App() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {[
-              { 
-                title: "Technische Beratung", 
+              {
+                title: "Technische Beratung",
                 text: "Lichtberechnungen und Materialmuster für die perfekte Integration.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -452,8 +401,8 @@ function App() {
                   </svg>
                 )
               },
-              { 
-                title: "Design & Sonderbau", 
+              {
+                title: "Design & Sonderbau",
                 text: "Adaption klassischer Designs oder komplette Neuentwicklungen.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -463,8 +412,8 @@ function App() {
                   </svg>
                 )
               },
-              { 
-                title: "Projektmanagement", 
+              {
+                title: "Projektmanagement",
                 text: "Weltweite Koordination, Lieferung und fachgerechte Montage.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -474,8 +423,8 @@ function App() {
                   </svg>
                 )
               },
-              { 
-                title: "Restauration", 
+              {
+                title: "Restauration",
                 text: "Denkmalgerechte Instandsetzung oder LED-Modernisierung.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -484,15 +433,14 @@ function App() {
                 )
               }
             ].map((l, i) => (
-              <div 
-                key={i} 
+              <div
+                key={i}
                 data-leistung-card
                 data-card-index={i}
                 className="group border border-white/10 p-8 md:p-10 hover:bg-white/5 transition-all duration-500 rounded-[2.5rem] flex flex-col h-full"
               >
-                <div className={`h-1 bg-[#FFDD80] transition-all duration-700 mb-8 shrink-0 ${
-                  visibleCards.has(i) ? 'w-16 md:w-0 md:group-hover:w-16' : 'w-0 md:group-hover:w-16'
-                }`}></div>
+                <div className={`h-1 bg-[#FFDD80] transition-all duration-700 mb-8 shrink-0 ${visibleCards.has(i) ? 'w-16 md:w-0 md:group-hover:w-16' : 'w-0 md:group-hover:w-16'
+                  }`}></div>
                 <div className="flex items-center gap-4 mb-6">
                   <div className="text-[#FFDD80] group-hover:scale-110 transition-transform duration-300">
                     {l.icon}
@@ -510,8 +458,8 @@ function App() {
 
           {/* CTA */}
           <div className="mt-16 md:mt-24 text-center">
-            <a 
-              href="#kontakt" 
+            <a
+              href="#kontakt"
               className="inline-block bg-[#FFDD80] text-[#003324] px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:text-white hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
               Unsere Leistungen anfragen
@@ -549,8 +497,8 @@ function App() {
 
           {/* CTA */}
           <div className="mt-16 md:mt-24 text-center">
-            <a 
-              href="#kontakt" 
+            <a
+              href="#kontakt"
               className="inline-block bg-[#003324] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
               Projekt starten
@@ -562,9 +510,9 @@ function App() {
       {/* JUMA Divider - Zwischen Referenzen und Prozess */}
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
-          <img 
-            src="/images/divider_sections.webp" 
-            alt="JUMA Divider" 
+          <img
+            src="/images/divider_sections.webp"
+            alt="JUMA Divider"
             className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
@@ -574,7 +522,7 @@ function App() {
       <section id="prozess" className="py-24 md:py-40 bg-[#FFFFF0]">
         <div className="container mx-auto px-4 md:px-6 lg:px-10 max-w-7xl">
           {/* Headline and Image Section */}
-          <div className="grid lg:grid-cols-[40%_60%] gap-6 lg:gap-12 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
+          <div className="grid lg:grid-cols-2 gap-6 lg:gap-12 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             {/* Left Side: Headline & Text */}
             <div className="space-y-8 md:space-y-10">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324]">
@@ -586,82 +534,59 @@ function App() {
                 individuellen Lichtkonzept.
               </p>
             </div>
-            
+
             {/* Right Side: Image */}
-            <div 
-              ref={(el) => {
-                if (el && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                  // #region agent log
-                  const rect = el.getBoundingClientRect();
-                  const container = el.closest('.container');
-                  const containerRect = container?.getBoundingClientRect();
-                  fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:551',message:'Image position measurement',data:{imageRight:rect.right,imageLeft:rect.left,imageWidth:rect.width,containerRight:containerRect?.right,containerLeft:containerRect?.left,containerWidth:containerRect?.width,windowWidth:window.innerWidth},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
-                  // #endregion
-                }
-              }}
-              className="relative w-full max-w-[500px] ml-auto aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
-            >
-              <img 
-                src="/images/prozess-image.webp" 
-                alt="JUMA Prozess" 
+            {/* Right Side: Image */}
+            <div className="relative w-full aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl flex items-center">
+              <img
+                src="/images/prozess-image.webp"
+                alt="JUMA Prozess"
                 className="w-full h-full object-cover"
               />
             </div>
           </div>
 
           {/* All Four Cards Below */}
-          <div 
-            ref={(el) => {
-              if (el && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                // #region agent log
-                const rect = el.getBoundingClientRect();
-                const lastCard = el.querySelector(':last-child');
-                const lastCardRect = lastCard?.getBoundingClientRect();
-                fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:561',message:'Cards grid position measurement',data:{cardsRight:rect.right,cardsLeft:rect.left,cardsWidth:rect.width,lastCardRight:lastCardRect?.right,lastCardLeft:lastCardRect?.left,windowWidth:window.innerWidth},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'B'})}).catch(()=>{});
-                // #endregion
-              }
-            }}
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 lg:pl-8 xl:pl-16"
-          >
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 lg:pl-8 xl:pl-16">
             {[
-              { 
-                title: "Beratung & Konzept", 
+              {
+                title: "Beratung & Konzept",
                 text: "Wir analysieren Ihre Anforderungen und entwickeln gemeinsam ein maßgeschneidertes Lichtkonzept für Ihr Projekt.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    <path d="M13 8H3"/>
-                    <path d="M17 12H3"/>
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    <path d="M13 8H3" />
+                    <path d="M17 12H3" />
                   </svg>
                 )
               },
-              { 
-                title: "Design & Planung", 
+              {
+                title: "Design & Planung",
                 text: "Unsere Experten erstellen detaillierte Entwürfe, Renderings und technische Zeichnungen für Ihre Leuchten.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                    <path d="M2 17l10 5 10-5"/>
-                    <path d="M2 12l10 5 10-5"/>
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
                   </svg>
                 )
               },
-              { 
-                title: "Fertigung", 
+              {
+                title: "Fertigung",
                 text: "Jede Leuchte wird in unserer Wiener Manufaktur mit höchster Präzision und handwerklicher Perfektion gefertigt.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
                   </svg>
                 )
               },
-              { 
-                title: "Montage & Service", 
+              {
+                title: "Montage & Service",
                 text: "Wir übernehmen die fachgerechte Montage und stehen Ihnen auch nach der Installation mit Service zur Seite.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
                   </svg>
                 )
               }
@@ -680,8 +605,8 @@ function App() {
 
           {/* CTA */}
           <div className="mt-16 md:mt-24 text-center">
-            <a 
-              href="#kontakt" 
+            <a
+              href="#kontakt"
               className="inline-block bg-[#003324] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
               Kostenlose Erstberatung anfragen
@@ -693,7 +618,7 @@ function App() {
       {/* 8. ÜBER JUMA */}
       <section id="ueber-juma" className="py-24 md:py-40 bg-[#F5F2ED] overflow-hidden">
         <div className="container mx-auto px-6 md:px-10">
-          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+          <div className="grid lg:grid-cols-[40%_60%] gap-16 lg:gap-24 items-center">
             <div className="space-y-10">
               <h2 className="font-poiret text-5xl sm:text-6xl md:text-[8rem] tracking-tighter leading-[0.85] text-[#003324]">
                 Handwerk <br />
@@ -704,40 +629,40 @@ function App() {
                 JUMA Leuchten ist ein Wiener Familienunternehmen, das die Kunst der Leuchtenherstellung seit drei Generationen pflegt.
               </p>
               <div className="pt-6">
-                <a 
-                  href="#kontakt" 
+                <a
+                  href="#kontakt"
                   className="inline-block bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:scale-[1.02] transition-all duration-300 shadow-lg"
                 >
                   Lernen Sie uns kennen
                 </a>
               </div>
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4 sm:gap-6 relative">
               <div className="flex flex-col">
-                <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl translate-y-8 sm:translate-y-12">
+                <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl translate-y-8 sm:translate-y-12 animate-float-slow">
                   <img src="/images/Mohammad Juma_optimized.webp" alt="Mohammad Juma" className="w-full h-full object-cover" />
                 </div>
               </div>
-              <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl">
-                <img 
-                  src="/images/Altes_Geschaeft.webp" 
-                  alt="Juma Historisches Geschäft" 
+              <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl animate-float-slower">
+                <img
+                  src="/images/Altes_Geschaeft.webp"
+                  alt="Juma Historisches Geschäft"
                   className="w-full h-full object-cover"
                   onLoad={(e) => {
                     // #region agent log
-                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image loaded successfully',data:{src:(e.target as HTMLImageElement).src,currentSrc:(e.target as HTMLImageElement).currentSrc,complete:(e.target as HTMLImageElement).complete,naturalWidth:(e.target as HTMLImageElement).naturalWidth,naturalHeight:(e.target as HTMLImageElement).naturalHeight},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
+                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image loaded successfully', data: { src: (e.target as HTMLImageElement).src, currentSrc: (e.target as HTMLImageElement).currentSrc, complete: (e.target as HTMLImageElement).complete, naturalWidth: (e.target as HTMLImageElement).naturalWidth, naturalHeight: (e.target as HTMLImageElement).naturalHeight }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'A' }) }).catch(() => { });
                     // #endregion
                   }}
                   onError={(e) => {
                     // #region agent log
-                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image load error',data:{src:(e.target as HTMLImageElement).src,currentSrc:(e.target as HTMLImageElement).currentSrc,error:'Failed to load'},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'B'})}).catch(()=>{});
+                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image load error', data: { src: (e.target as HTMLImageElement).src, currentSrc: (e.target as HTMLImageElement).currentSrc, error: 'Failed to load' }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'B' }) }).catch(() => { });
                     // #endregion
                   }}
                   ref={(img) => {
                     if (img) {
                       // #region agent log
-                      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'App.tsx:692',message:'Image ref mounted',data:{src:img.src,currentSrc:img.currentSrc,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,complete:img.complete},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'C'})}).catch(()=>{});
+                      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image ref mounted', data: { src: img.src, currentSrc: img.currentSrc, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, complete: img.complete }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'C' }) }).catch(() => { });
                       // #endregion
                     }
                   }}
@@ -788,7 +713,7 @@ function App() {
                   answer: "Absolut. Wir fertigen Leuchten nach Ihren individuellen Entwürfen und Spezifikationen. Unsere Experten prüfen die Machbarkeit, optimieren technische Details und realisieren Ihre Vision in höchster Qualität."
                 }
               ].map((faq, index) => (
-                <div 
+                <div
                   key={index}
                   className="bg-white/50 backdrop-blur-xl border border-white/60 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg transition-all duration-300"
                 >
@@ -801,7 +726,7 @@ function App() {
                     </h3>
                     <div className={`flex-shrink-0 w-8 h-8 rounded-full bg-[#A87B00] flex items-center justify-center transition-transform duration-300 ${openFaqIndex === index ? 'rotate-180' : ''}`}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
-                        <path d="M6 9l6 6 6-6"/>
+                        <path d="M6 9l6 6 6-6" />
                       </svg>
                     </div>
                   </button>
@@ -816,8 +741,8 @@ function App() {
 
             {/* CTA */}
             <div className="mt-16 md:mt-24 text-center">
-              <a 
-                href="#kontakt" 
+              <a
+                href="#kontakt"
                 className="inline-block bg-[#A87B00] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324] hover:scale-[1.02] transition-all duration-300 shadow-xl"
               >
                 Noch Fragen? Kontaktieren Sie uns
@@ -830,9 +755,9 @@ function App() {
       {/* JUMA Divider - Zwischen FAQ und Kontakt */}
       <div className="py-12 md:py-16 bg-[#FFFFF0]">
         <div className="container mx-auto px-6">
-          <img 
-            src="/images/divider_sections.webp" 
-            alt="JUMA Divider" 
+          <img
+            src="/images/divider_sections.webp"
+            alt="JUMA Divider"
             className="w-full h-auto max-h-8 md:max-h-10 object-contain"
           />
         </div>
@@ -851,68 +776,68 @@ function App() {
               <p className="text-base sm:text-lg md:text-xl text-white/60 font-light mb-12">
                 Wir freuen uns darauf, Ihr Projekt zum Leuchten zu bringen.
               </p>
-              
+
               {/* Photo below headline */}
               <div className="rounded-2xl md:rounded-3xl overflow-hidden shadow-xl">
-                <img 
-                  src="/images/kontakt-image.webp" 
-                  alt="JUMA Kontakt" 
+                <img
+                  src="/images/kontakt-image.webp"
+                  alt="JUMA Kontakt"
                   className="w-full h-auto object-cover"
                 />
               </div>
             </div>
-            
+
             {/* Right Side: Contact Form */}
-            <div className="lg:w-1/2 bg-transparent p-10 sm:p-12 md:p-20">
+            <div className="lg:w-1/2 bg-transparent p-10 sm:p-12 md:p-20 flex flex-col justify-end">
               <form className="space-y-6 sm:space-y-8">
                 <div>
                   <label className="block text-white/80 text-xs uppercase tracking-wider mb-2 font-antonio">Firma</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     name="firma"
-                    placeholder="Ihre Firma" 
-                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all" 
+                    placeholder="Ihre Firma"
+                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all"
                   />
                 </div>
                 <div>
                   <label className="block text-white/80 text-xs uppercase tracking-wider mb-2 font-antonio">Ansprechpartner</label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     name="ansprechpartner"
-                    placeholder="Ihr Name" 
-                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all" 
+                    placeholder="Ihr Name"
+                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all"
                   />
                 </div>
                 <div>
                   <label className="block text-white/80 text-xs uppercase tracking-wider mb-2 font-antonio">E-Mail</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     name="email"
-                    placeholder="ihre.email@beispiel.de" 
-                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all" 
+                    placeholder="ihre.email@beispiel.de"
+                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all"
                   />
                 </div>
                 <div>
                   <label className="block text-white/80 text-xs uppercase tracking-wider mb-2 font-antonio">Telefon</label>
-                  <input 
-                    type="tel" 
+                  <input
+                    type="tel"
                     name="telefon"
-                    placeholder="+43 123 456 789" 
-                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all" 
+                    placeholder="+43 123 456 789"
+                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all"
                   />
                 </div>
                 <div>
                   <label className="block text-white/80 text-xs uppercase tracking-wider mb-2 font-antonio">
                     Projektbeschreibung <span className="text-white/50 normal-case">(optional)</span>
                   </label>
-                  <textarea 
+                  <textarea
                     name="projektbeschreibung"
                     rows={4}
-                    placeholder="Beschreiben Sie Ihr Projekt..." 
-                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all resize-y" 
+                    placeholder="Beschreiben Sie Ihr Projekt..."
+                    className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 outline-none focus:border-[#FFDD80] focus:bg-white/20 text-white placeholder:text-white/30 transition-all resize-y"
                   />
                 </div>
-                <button 
+                <button
                   type="submit"
                   className="w-full bg-[#A87B00] text-white py-5 sm:py-6 rounded-full font-antonio uppercase tracking-[0.3em] text-lg sm:text-xl hover:bg-white hover:text-[#003324] transition-all shadow-lg"
                 >
@@ -935,9 +860,9 @@ function App() {
                   <img src="/assets/brand/Monogram.webp" alt="JUMA Monogram" className="h-full object-contain opacity-40" />
                 </div>
                 <div className="h-6 md:h-8">
-                  <img 
-                    src="/assets/brand/Wordmark.webp" 
-                    alt="JUMA" 
+                  <img
+                    src="/assets/brand/Wordmark.webp"
+                    alt="JUMA"
                     className="h-full object-contain opacity-40"
                     style={{ filter: 'brightness(0) saturate(100%) invert(12%) sepia(34%) saturate(1204%) hue-rotate(116deg) brightness(95%) contrast(101%)' }}
                   />
@@ -947,7 +872,7 @@ function App() {
                 Handgefertigt seit 1967.
               </div>
             </div>
-            
+
             {/* Links - Rechts */}
             <div className="flex items-center md:items-start">
               <div className="flex space-x-8 sm:space-x-12 text-[10px] tracking-[0.3em] uppercase opacity-40 font-bold text-[#003324]">
@@ -960,7 +885,8 @@ function App() {
       </footer>
 
       {/* Global Animations */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         html { scroll-behavior: smooth; }
         @keyframes slideUp {
           from { opacity: 0; transform: translateY(60px); }
