@@ -309,9 +309,9 @@ function App() {
       <section id="loesungen" className="relative py-24 md:py-40 text-white overflow-hidden">
         {/* Parallax Background Image - bewegt sich mit Scrollen */}
         <div
+          ref={parallaxRef}
           className="absolute inset-0 z-0"
           style={{
-            transform: `translate3d(0, ${parallaxOffset}px, 0)`,
             willChange: 'transform',
             backfaceVisibility: 'hidden',
             perspective: '1000px',
