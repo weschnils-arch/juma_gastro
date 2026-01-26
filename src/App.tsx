@@ -574,7 +574,7 @@ function App() {
       <section id="prozess" className="py-24 md:py-40 bg-[#FFFFF0]">
         <div className="container mx-auto px-4 md:px-6 lg:px-10">
           {/* Headline and Image Section */}
-          <div className="grid lg:grid-cols-[50%_50%] gap-6 lg:gap-8 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
+          <div className="grid lg:grid-cols-[40%_60%] gap-6 lg:gap-8 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             {/* Left Side: Headline & Text */}
             <div className="space-y-8 md:space-y-10">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324]">
@@ -600,7 +600,7 @@ function App() {
                   // #endregion
                 }
               }}
-              className="relative w-full max-w-[552px] aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
+              className="relative w-full ml-auto aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-xl flex items-center"
             >
               <img 
                 src="/images/prozess-image.webp" 
