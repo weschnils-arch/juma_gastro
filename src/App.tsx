@@ -1,63 +1,27 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const parallaxRef = useRef<HTMLDivElement>(null);
   const [visibleCards, setVisibleCards] = useState<Set<number>>(new Set());
 
   const heroSlides = [
-    "/images/02.jpg",
-    "/images/02.webp",
-    "/images/03.webp",
-    "/images/05.webp",
-    "/images/202511359.webp"
+    "/images/gastro_Bild_01.webp",
+    "/images/gastro_Bild_02.webp",
+    "/images/gastro_Bild_03.webp",
+    "/images/gastro_Bild_04.webp",
+    "/images/gastro_Bild_05.webp"
   ];
 
   useEffect(() => {
-    let rafId: number | null = null;
-
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
-
-      if (!parallaxRef.current) return;
-
-      const section = document.getElementById('loesungen');
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-
-      // Only animate if section is in or near viewport
-      if (rect.top < viewportHeight && rect.bottom > 0) {
-        // Calculate offset based on section position relative to viewport
-        // Moving somewhat slower than scroll for parallax effect
-        const speed = 0.15;
-        const offset = (rect.top) * speed;
-
-        parallaxRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
-      }
     };
-
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(() => {
-          handleScroll();
-          rafId = null;
-        });
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    // Initial call
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Slideshow Timer - Auto-rotate every 6 seconds
@@ -98,8 +62,8 @@ function App() {
     { name: 'Ambiente', href: '#ambiente' },
     { name: 'Lösungen', href: '#loesungen' },
     { name: 'Leistungen', href: '#leistungen' },
-    { name: 'Referenzen', href: '#referenzen' },
-    { name: 'Über Juma', href: '#ueber-juma' },
+    { name: 'Projekte', href: '#projekte' },
+    { name: 'Über JUMA', href: '#ueber-juma' },
     { name: 'FAQ', href: '#faq' },
   ];
 
@@ -169,14 +133,14 @@ function App() {
             <div className="space-y-8 md:space-y-10 lg:pl-8 xl:pl-16">
               {/* H1 - Main Headline */}
               <h1 className="font-poiret text-4xl sm:text-5xl md:text-6xl lg:text-[64px] leading-[1.2] tracking-tight">
-                <span className="text-[#003324]">Das perfekte Licht</span>
+                <span className="text-[#003324]">Ambiente beginnt</span>
                 <br />
-                <span className="text-[#A87B00] text-5xl sm:text-6xl md:text-7xl lg:text-[72px]">für Ihr Ambiente.</span>
+                <span className="text-[#A87B00] text-5xl sm:text-6xl md:text-7xl lg:text-[72px]">mit Licht</span>
               </h1>
 
               {/* Subheadline */}
               <p className="text-base sm:text-lg md:text-xl lg:text-[22px] text-[#2C2C2C] leading-[1.7] font-light max-w-[500px]">
-                Exklusive Lichtkonzepte, die Ihre Gäste verzaubern. Von der ersten Beratung bis zur finalen Montage – wir realisieren die Beleuchtung, die Ihr Hotel oder Restaurant einzigartig macht.
+                Maßgeschneiderte Lichtkonzepte für Hotellerie und Gastronomie. Von der ersten Idee bis zur präzisen Umsetzung – aus einer Hand.
               </p>
 
               {/* CTA Buttons */}
@@ -185,13 +149,13 @@ function App() {
                   href="#kontakt"
                   className="bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-lg cursor-pointer"
                 >
-                  PROJEKTANFRAGE STARTEN
+                  PROJEKT ANFRAGEN
                 </a>
                 <a
-                  href="#loesungen"
+                  href="#leistungen"
                   className="border-2 border-[#003324] text-[#003324] px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/10 transition-all duration-300 cursor-pointer"
                 >
-                  Mehr erfahren
+                  MEHR ERFAHREN
                 </a>
               </div>
             </div>
@@ -247,14 +211,14 @@ function App() {
         <div className="container mx-auto px-4 md:px-6 lg:px-10">
           <div className="mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             <div className="inline-block bg-[#FFDD80]/20 px-6 py-2 rounded-full border border-[#FFDD80]/40 text-[#A87B00] text-[10px] tracking-[0.3em] uppercase font-bold mb-8">
-              Unsere Lösungen für Ihre Gastlichkeit
+              Lichtlösungen für anspruchsvolle Gastlichkeit.
             </div>
             <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-[#003324] mb-10">
-              Wo Ambiente <br />
-              <span className="text-[#A87B00] italic">zum Erlebnis wird.</span>
+              Exzellentes Ambiente <br />
+              <span className="text-[#A87B00] italic">entsteht nicht nebenbei.</span>
             </h2>
             <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light max-w-3xl">
-              Wir bei JUMA verstehen uns nicht nur als Hersteller, sondern als Partner für Hoteliers und Gastronomen. Jede Leuchte wird individuell für Ihr Projekt gefertigt – von der ersten Skizze bis zur finalen Montage.
+              Anspruchsvolle Beleuchtung verwandelt Räume in Erlebnisse. Als Partner im Hospitality-Bereich gestalten wir Licht und Leuchten so, dass Architektur, Atmosphäre und Inszenierung perfekt zusammenfinden – von der ersten Skizze bis zur finalen Montage.
             </p>
           </div>
 
@@ -263,20 +227,20 @@ function App() {
             {[
               {
                 number: "01",
-                title: "Maximale Individualität",
-                text: "Jede Leuchte ein Unikat, gefertigt nach Ihren Entwürfen und Maßen. Keine Standardlösungen – nur maßgeschneiderte Perfektion.",
+                title: "Präzise Planung und Koordination",
+                text: "Durchdachte Lichtkonzepte berücksichtigen jedes Detail frühzeitig, damit Gestaltung und Technik eine Einheit bilden.",
                 icon: "✨"
               },
               {
                 number: "02",
-                title: "Absolute Zuverlässigkeit",
-                text: "Als Familienunternehmen in dritter Generation stehen wir für Termintreue und höchste Qualität in jedem Projekt.",
+                title: "Maßgeschneidertes Design",
+                text: "Maßgefertigte Leuchten entstehen aus einem klaren gestalterischen Anspruch – Proportion, Materialität und Lichtwirkung perfekt definiert.",
                 icon: "✓"
               },
               {
                 number: "03",
-                title: "Ganzheitlicher Service",
-                text: "Von der Planung bis zur Montage – ein kompetenter Ansprechpartner für alle Phasen Ihres Projekts.",
+                title: "Umsetzung mit Verantwortung",
+                text: "Die Qualität eines Konzepts beweist sich in seiner Realisierung – präzise Installation, sorgfältige Wartung und professionelle Reinigung.",
                 icon: "🤝"
               }
             ].map((feature, i) => (
@@ -293,10 +257,10 @@ function App() {
           {/* Secondary CTA */}
           <div className="text-center">
             <a
-              href="#leistungen"
+              href="#projekte"
               className="inline-flex items-center space-x-4 bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-lg group"
             >
-              <span>Unsere Leistungen entdecken</span>
+              <span>Unsere Projekte entdecken</span>
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-all">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
               </div>
@@ -305,62 +269,45 @@ function App() {
         </div>
       </section>
 
-      {/* 4. Problem & Lösung */}
-      <section id="loesungen" className="relative py-24 md:py-40 text-white overflow-hidden">
-        {/* Parallax Background Image - bewegt sich mit Scrollen */}
-        <div
-          ref={parallaxRef}
-          className="absolute w-full -top-[25%] h-[150%] z-0"
-          style={{
-            willChange: 'transform',
-            backfaceVisibility: 'hidden',
-            perspective: '1000px',
-            transition: 'transform 0.1s cubic-bezier(0.4, 0, 0.2, 1)'
-          }}
-        >
-          <img
-            src="/images/AdobeStock_319851343.jpeg"
-            alt="Luxury Hotel Lighting"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* Darker Overlay for Text Readability */}
-        <div className="absolute inset-0 bg-[#2C2C2C]/85 z-[1]"></div>
-
+      {/* 4. Lösungen - Für jede Phase den richtigen Partner */}
+      <section id="loesungen" className="relative py-24 md:py-40 text-white overflow-hidden bg-[#003324]">
         {/* Content */}
         <div className="container mx-auto px-6 md:px-10 relative z-[2]">
-          <div className="max-w-4xl mx-auto space-y-16 md:space-y-24">
-            {/* Problem */}
-            <div className="space-y-8">
-              <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-white">
-                <span className="whitespace-nowrap">Standardlösungen werden</span>
-                <br />
-                <span className="text-[#FFDD80] italic whitespace-nowrap">Ihrem Projekt nicht gerecht.</span>
-              </h2>
-              <p className="text-base sm:text-lg md:text-xl text-white/70 leading-relaxed font-light">
-                Viele Hotels und Restaurants greifen auf Standardbeleuchtung zurück, die weder die Atmosphäre noch die Individualität des Raumes widerspiegelt. Das Ergebnis: Räume, die austauschbar wirken statt einzigartig.
-              </p>
-            </div>
+          <div className="mb-16 md:mb-24 text-center">
+            <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-white mb-8">
+              Für jede Phase <br />
+              <span className="text-[#FFDD80] italic">den richtigen Partner</span>
+            </h2>
+          </div>
 
-            {/* Lösung */}
-            <div className="space-y-8">
-              <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-tight tracking-tighter text-white whitespace-nowrap">
-                <span>Wo Ihre Vision </span>
-                <span className="text-[#FFDD80] italic">zu Licht wird.</span>
-              </h2>
-              <p className="text-base sm:text-lg md:text-xl text-white/70 leading-relaxed font-light">
-                Bei JUMA realisieren wir maßgeschneiderte Lichtkonzepte, die perfekt auf Ihr Projekt abgestimmt sind. Jede Leuchte wird individuell gefertigt – von der ersten Beratung bis zur finalen Montage. So entstehen Räume, die Ihre Gäste verzaubern.
-              </p>
-              <div className="pt-6">
-                <a
-                  href="#kontakt"
-                  className="inline-block bg-[#A87B00] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#FFDD80] hover:text-[#003324] hover:scale-[1.02] transition-all duration-300 shadow-lg"
-                >
-                  Jetzt Projekt starten
-                </a>
+          {/* 6 Solution Cards with Images */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
+            {[
+              { title: "Planung", img: "/images/gastro_Bild_09.webp" },
+              { title: "Design", img: "/images/gastro_Bild_10.webp" },
+              { title: "Produktion", img: "/images/gastro_Bild_11.webp" },
+              { title: "Koordination", img: "/images/gastro_Bild_12.webp" },
+              { title: "Montage", img: "/images/gastro_Bild_13.webp" },
+              { title: "Service", img: "/images/gastro_Bild_14.webp" }
+            ].map((item, i) => (
+              <div key={i} className="group relative rounded-[2.5rem] overflow-hidden aspect-[4/3] shadow-2xl cursor-pointer">
+                <img src={item.img} alt={item.title} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <h4 className="text-xl sm:text-2xl font-antonio uppercase tracking-wider text-white">{item.title}</h4>
+                </div>
               </div>
-            </div>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <div className="text-center">
+            <a
+              href="#leistungen"
+              className="inline-block bg-[#FFDD80] text-[#003324] px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:text-white hover:scale-[1.02] transition-all duration-300 shadow-xl"
+            >
+              Unsere Leistungen entdecken
+            </a>
           </div>
         </div>
       </section>
@@ -378,21 +325,26 @@ function App() {
         </div>
 
         <div className="container mx-auto px-6 md:px-10 relative z-10">
-          <div className="mb-16 md:mb-24">
-            <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter leading-none text-left mb-6 md:mb-8">
-              Ihr Partner für <br />
-              <span className="text-[#FFDD80] italic">exzellente Gastlichkeit.</span>
-            </h2>
-            <p className="max-w-md text-white/60 text-base sm:text-lg font-light border-l border-[#FFDD80]/40 pl-8">
-              Wir unterstützen Sie in jeder Phase Ihres Projekts mit höchster Präzision.
-            </p>
+          <div className="mb-16 md:mb-24 grid lg:grid-cols-[1fr_auto] gap-8 items-start">
+            <div>
+              <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter leading-none text-left mb-6 md:mb-8">
+                Beleuchtung ganzheitlich gedacht. <br />
+                <span className="text-[#FFDD80] italic">Präzise realisiert.</span>
+              </h2>
+              <p className="max-w-md text-white/60 text-base sm:text-lg font-light border-l border-[#FFDD80]/40 pl-8">
+                Wir verbinden gestalterische Vision, technische Expertise und handwerkliche Präzision zu einem stimmigen Gesamterlebnis.
+              </p>
+            </div>
+            <div className="hidden lg:block w-64 xl:w-80 rounded-2xl overflow-hidden shadow-xl">
+              <img src="/images/gastro_Bild_15.webp" alt="JUMA Leistungen" className="w-full h-full object-cover" />
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {[
               {
-                title: "Technische Beratung",
-                text: "Lichtberechnungen und Materialmuster für die perfekte Integration.",
+                title: "Beratung & Planung",
+                text: "Durchdachte Lichtkonzepte berücksichtigen jedes Detail frühzeitig, damit Gestaltung und Technik eine Einheit bilden.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="12" y1="20" x2="12" y2="10"></line>
@@ -402,8 +354,8 @@ function App() {
                 )
               },
               {
-                title: "Design & Sonderbau",
-                text: "Adaption klassischer Designs oder komplette Neuentwicklungen.",
+                title: "Design & Produktion",
+                text: "Maßgefertigte Leuchten entstehen aus einem klaren gestalterischen Anspruch. Proportion, Materialität und Lichtwirkung werden so definiert, dass ein unverwechselbares Statement entsteht.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
@@ -414,7 +366,7 @@ function App() {
               },
               {
                 title: "Projektmanagement",
-                text: "Weltweite Koordination, Lieferung und fachgerechte Montage.",
+                text: "Komplexe Projekte erfordern klare Abstimmung. Wir koordinieren Schnittstellen zwischen Architektur, Fachplanern und Gewerken – zuverlässig und lösungsorientiert.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -424,8 +376,8 @@ function App() {
                 )
               },
               {
-                title: "Restauration",
-                text: "Denkmalgerechte Instandsetzung oder LED-Modernisierung.",
+                title: "Montage & Service",
+                text: "Die Qualität eines Konzepts beweist sich in seiner Realisierung. Wir gewährleisten eine präzise Installation, sorgfältige Wartung und professionelle Reinigung.",
                 icon: (
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
@@ -462,33 +414,36 @@ function App() {
               href="#kontakt"
               className="inline-block bg-[#FFDD80] text-[#003324] px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:text-white hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
-              Unsere Leistungen anfragen
+              MIT UNS REALISIEREN
             </a>
           </div>
         </div>
       </section>
 
-      {/* 6. REFERENZEN */}
-      <section id="referenzen" className="py-24 md:py-40 bg-[#FFFFF0]">
+      {/* 6. PROJEKTE */}
+      <section id="projekte" className="py-24 md:py-40 bg-[#FFFFF0]">
         <div className="container mx-auto px-6 md:px-10">
           <div className="mb-24 md:mb-32">
             <h2 className="font-poiret text-4xl sm:text-5xl md:text-8xl tracking-tighter text-[#003324]">
-              Vertrauen, das wir uns <br />
-              <span className="text-[#A87B00] italic">erarbeitet haben.</span>
+              Verlässlichkeit, <br />
+              <span className="text-[#A87B00] italic">die sichtbar wird.</span>
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
             {[
-              { name: "Ritz Carlton, Wien", desc: "Exklusive Kristallleuchten für zeitlose Eleganz.", img: "/images/AdobeStock_110382044.jpeg?v=1" },
-              { name: "Palais Esterhazy, Wien", desc: "Historische Beleuchtung für prachtvolle Events.", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2068&auto=format&fit=crop" },
-              { name: "The View Restaurant", desc: "Modernes Design trifft auf traditionelle Handwerkskunst.", img: "/images/20160412_135405.webp?v=1" }
+              { name: "Palais Esterhazy", desc: "Vienna", img: "/images/gastro_Bild_16.webp" },
+              { name: "Ritz Carlton", desc: "Amman", img: "/images/gastro_Bild_17.webp" },
+              { name: "Grand Hotel", desc: "Bukarest", img: "/images/gastro_Bild_18.webp" },
+              { name: "ORF Studio", desc: "Vienna", img: "/images/gastro_Bild_19.webp" },
+              { name: "Palace Hotel", desc: "Abu Dhabi", img: "/images/gastro_Bild_20.webp" },
+              { name: "Ritz Carlton", desc: "Doha", img: "/images/gastro_Bild_21.webp" }
             ].map((p, i) => (
               <div key={i} className="group relative rounded-[2.5rem] md:rounded-[3rem] overflow-hidden aspect-[3/4] shadow-2xl">
                 <img src={p.img} alt={p.name} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
                 <div className="absolute inset-0 p-8 sm:p-10 lg:p-12 flex flex-col justify-end text-white translate-y-6 group-hover:translate-y-0 transition-transform duration-700">
-                  <h4 className="text-2xl sm:text-3xl font-antonio uppercase mb-4">{p.name}</h4>
+                  <h4 className="text-2xl sm:text-3xl font-antonio uppercase mb-2">{p.name}</h4>
                   <p className="text-sm sm:text-base text-white/70 font-light leading-relaxed">{p.desc}</p>
                 </div>
               </div>
@@ -501,7 +456,7 @@ function App() {
               href="#kontakt"
               className="inline-block bg-[#003324] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
-              Projekt starten
+              PROJEKT STARTEN
             </a>
           </div>
         </div>
@@ -518,29 +473,26 @@ function App() {
         </div>
       </div>
 
-      {/* 7. PROZESS */}
-      <section id="prozess" className="py-24 md:py-40 bg-[#FFFFF0]">
+      {/* 7. PROJEKTE SEITE 2 - Von der Vision zur Realität */}
+      <section id="gestaltung" className="py-24 md:py-40 bg-[#FFFFF0]">
         <div className="container mx-auto px-4 md:px-6 lg:px-10 max-w-7xl">
           {/* Headline and Image Section */}
           <div className="grid lg:grid-cols-2 gap-6 lg:gap-12 items-start mb-16 md:mb-24 lg:pl-8 xl:pl-16">
             {/* Left Side: Headline & Text */}
             <div className="space-y-8 md:space-y-10">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324]">
-                <span className="whitespace-nowrap">Von der Vision</span> <span className="text-[#A87B00] italic">zur Realität.</span>
+                Gestaltung in <span className="text-[#A87B00] italic">realisierten Projekten.</span>
               </h2>
               <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light max-w-xl">
-                Unser bewährter Prozess führt Sie <br />
-                Schritt für Schritt zu Ihrem <br />
-                individuellen Lichtkonzept.
+                Licht, Form, Material und Position entfalten ihre Wirkung erst im gebauten Raum. Unsere Projekte zeigen, wie aus konzeptioneller Präzision atmosphärische Realität wird.
               </p>
             </div>
 
             {/* Right Side: Image */}
-            {/* Right Side: Image */}
             <div className="relative w-full aspect-video rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl flex items-center">
               <img
-                src="/images/prozess-image.webp"
-                alt="JUMA Prozess"
+                src="/images/gastro_Bild_22.webp"
+                alt="JUMA Gestaltung"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -550,19 +502,19 @@ function App() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 lg:pl-8 xl:pl-16">
             {[
               {
-                title: "Beratung & Konzept",
-                text: "Wir analysieren Ihre Anforderungen und entwickeln gemeinsam ein maßgeschneidertes Lichtkonzept für Ihr Projekt.",
+                title: "Licht",
+                text: "Licht definiert die Atmosphäre eines Raumes durch fein abgestimmte Farbe, Intensität und Temperatur. Es modelliert Tiefe, schafft Stimmung und lenkt die Wahrnehmung auf das Wesentliche.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    <path d="M13 8H3" />
-                    <path d="M17 12H3" />
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
                   </svg>
                 )
               },
               {
-                title: "Design & Planung",
-                text: "Unsere Experten erstellen detaillierte Entwürfe, Renderings und technische Zeichnungen für Ihre Leuchten.",
+                title: "Form",
+                text: "Die Form einer Leuchte entsteht aus dem Zusammenspiel von Geometrie, Proportion und visuellem Gewicht. Sie verankert das Objekt im Raum und setzt ein architektonisches Zeichen.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 2L2 7l10 5 10-5-10-5z" />
@@ -572,21 +524,23 @@ function App() {
                 )
               },
               {
-                title: "Fertigung",
-                text: "Jede Leuchte wird in unserer Wiener Manufaktur mit höchster Präzision und handwerklicher Perfektion gefertigt.",
+                title: "Material",
+                text: "Materialität prägt Charakter und Lichtwirkung zugleich – von der Beschaffenheit der Oberfläche bis zur Transparenz des Behangs. Sie bestimmt, wie Licht gebrochen, reflektiert und erlebt wird.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <path d="M3 9h18" />
+                    <path d="M9 21V9" />
                   </svg>
                 )
               },
               {
-                title: "Montage & Service",
-                text: "Wir übernehmen die fachgerechte Montage und stehen Ihnen auch nach der Installation mit Service zur Seite.",
+                title: "Position",
+                text: "Ob ruhig verankert oder dynamisch inszeniert: Durch präzise Positionierung verschmilzt die gestalterische Intention mit der Architektur und schafft Atmosphäre.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
+                    <circle cx="12" cy="10" r="3" />
+                    <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" />
                   </svg>
                 )
               }
@@ -609,7 +563,7 @@ function App() {
               href="#kontakt"
               className="inline-block bg-[#003324] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324]/90 hover:scale-[1.02] transition-all duration-300 shadow-xl"
             >
-              Kostenlose Erstberatung anfragen
+              KOSTENLOS BERATEN LASSEN
             </a>
           </div>
         </div>
@@ -621,19 +575,22 @@ function App() {
           <div className="grid lg:grid-cols-[40%_60%] gap-16 lg:gap-24 items-center">
             <div className="space-y-10">
               <h2 className="font-poiret text-5xl sm:text-6xl md:text-[8rem] tracking-tighter leading-[0.85] text-[#003324]">
-                Handwerk <br />
+                Design <br />
                 aus Wien. <br />
                 <span className="text-[#A87B00] italic">Seit 1967.</span>
               </h2>
               <p className="text-lg sm:text-xl text-[#003324]/80 leading-relaxed font-light max-w-lg">
-                JUMA Leuchten ist ein Wiener Familienunternehmen, das die Kunst der Leuchtenherstellung seit drei Generationen pflegt.
+                JUMA-Leuchten ist ein Wiener Familienunternehmen, das die Kunst der Beleuchtung seit drei Generationen weiterentwickelt. Was mit einer handgefertigten Leuchte und Pioniergeist begann, ist heute ein international tätiges Studio für maßgefertigte Lichtlösungen.
+              </p>
+              <p className="text-lg sm:text-xl text-[#003324]/80 leading-relaxed font-light max-w-lg">
+                Inspiriert von der zeitlosen Ästhetik klassischer Kristallluster und getragen von architektonischer Neugier entstehen individuelle Leuchten und Lichtkonzepte – mit Liebe zum Detail, technischer Raffinesse und einem klaren Anspruch an Qualität.
               </p>
               <div className="pt-6">
                 <a
                   href="#kontakt"
                   className="inline-block bg-[#003324] text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#A87B00] hover:scale-[1.02] transition-all duration-300 shadow-lg"
                 >
-                  Lernen Sie uns kennen
+                  LERNEN SIE UNS KENNEN
                 </a>
               </div>
             </div>
@@ -641,31 +598,14 @@ function App() {
             <div className="grid grid-cols-2 gap-4 sm:gap-6 relative">
               <div className="flex flex-col">
                 <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl translate-y-8 sm:translate-y-12 animate-float-slow">
-                  <img src="/images/Mohammad Juma_optimized.webp" alt="Mohammad Juma" className="w-full h-full object-cover" />
+                  <img src="/images/gastro_Bild_23.webp" alt="JUMA Geschichte" className="w-full h-full object-cover" />
                 </div>
               </div>
               <div className="rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl animate-float-slower">
                 <img
-                  src="/images/Altes_Geschaeft.webp"
-                  alt="Juma Historisches Geschäft"
+                  src="/images/gastro_Bild_24.webp"
+                  alt="JUMA Tradition"
                   className="w-full h-full object-cover"
-                  onLoad={(e) => {
-                    // #region agent log
-                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image loaded successfully', data: { src: (e.target as HTMLImageElement).src, currentSrc: (e.target as HTMLImageElement).currentSrc, complete: (e.target as HTMLImageElement).complete, naturalWidth: (e.target as HTMLImageElement).naturalWidth, naturalHeight: (e.target as HTMLImageElement).naturalHeight }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'A' }) }).catch(() => { });
-                    // #endregion
-                  }}
-                  onError={(e) => {
-                    // #region agent log
-                    fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image load error', data: { src: (e.target as HTMLImageElement).src, currentSrc: (e.target as HTMLImageElement).currentSrc, error: 'Failed to load' }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'B' }) }).catch(() => { });
-                    // #endregion
-                  }}
-                  ref={(img) => {
-                    if (img) {
-                      // #region agent log
-                      fetch('http://127.0.0.1:7245/ingest/6d39d81b-c598-49fc-8b41-d437b012ca81', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ location: 'App.tsx:692', message: 'Image ref mounted', data: { src: img.src, currentSrc: img.currentSrc, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, complete: img.complete }, timestamp: Date.now(), sessionId: 'debug-session', runId: 'post-fix', hypothesisId: 'C' }) }).catch(() => { });
-                      // #endregion
-                    }
-                  }}
                 />
               </div>
             </div>
@@ -679,7 +619,7 @@ function App() {
           <div className="max-w-4xl mx-auto">
             <div className="mb-16 md:mb-24 text-center">
               <h2 className="font-poiret text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tighter text-[#003324] mb-10">
-                Häufige Fragen
+                Häufig gestellte Fragen
               </h2>
               <p className="text-base sm:text-lg md:text-xl text-[#003324]/80 leading-relaxed font-light">
                 Antworten auf die wichtigsten Fragen zu unseren Leistungen und Ihrem Projekt.
@@ -690,27 +630,31 @@ function App() {
               {[
                 {
                   question: "Wie lange dauert die Fertigung einer individuellen Leuchte?",
-                  answer: "Die Fertigungszeit hängt von der Komplexität und dem Umfang Ihres Projekts ab. In der Regel beträgt die Produktionszeit 8-12 Wochen nach Freigabe der finalen Entwürfe. Für dringende Projekte können wir auch Express-Lösungen anbieten."
-                },
-                {
-                  question: "Können Sie auch bestehende Leuchten restaurieren oder modernisieren?",
-                  answer: "Ja, wir bieten sowohl denkmalgerechte Restauration als auch LED-Modernisierung bestehender Leuchten an. Unsere Experten analysieren den Zustand und erstellen ein individuelles Konzept für die Instandsetzung oder Modernisierung."
+                  answer: "Je nach Komplexität und Umfang Ihres Projekts beträgt die Produktionszeit in der Regel zwischen 6 - 12 Wochen nach Freigabe der finalen Entwürfe. Für dringende Projekte können wir auch Express-Lösungen anbieten."
                 },
                 {
                   question: "Welche Mindestbestellmenge gilt für Sonderanfertigungen?",
-                  answer: "Wir fertigen auch Einzelstücke an. Es gibt keine Mindestbestellmenge. Unser Fokus liegt auf maßgeschneiderten Lösungen, unabhängig von der Stückzahl. Jede Leuchte wird individuell für Ihr Projekt gefertigt."
+                  answer: "Es gibt keine Mindestbestellmenge. Unser Fokus liegt auf maßgeschneiderten Lösungen, unabhängig von der Stückzahl."
                 },
                 {
-                  question: "Bieten Sie auch Montage und Installation an?",
-                  answer: "Ja, wir übernehmen die komplette Projektabwicklung inklusive fachgerechter Montage. Unser Team koordiniert die Installation weltweit und stellt sicher, dass jede Leuchte perfekt in Ihr Ambiente integriert wird."
+                  question: "Können Leuchten nach eigenen Entwürfen gefertigt werden?",
+                  answer: "Wir prüfen individuelle Entwürfe sorgfältig auf technische Machbarkeit und verfeinern konstruktive Details bis zur optimalen Umsetzbarkeit. Realitätsnahe 3D-Modelle schaffen Klarheit für Präsentation, Abstimmung und Fertigung."
+                },
+                {
+                  question: "Was kostet eine maßgeschneiderte Leuchte?",
+                  answer: "Die Kosten variieren je nach Größe, Komplexität, Materialien und technischen Anforderungen. Da jede Leuchte ein Unikat ist, erstellen wir Ihnen gerne ein individuelles Angebot basierend auf Ihren spezifischen Anforderungen. Kontaktieren Sie uns für eine unverbindliche Erstberatung."
+                },
+                {
+                  question: "Können bestehende Leuchten restauriert oder modernisiert werden?",
+                  answer: "Ja, wir bieten sowohl fachgerechte Restauration als auch LED-Modernisierung bestehender Leuchten an. Wir analysieren den Zustand und erstellen ein individuelles Konzept für notwendige Instandsetzungs- oder Modernisierungsmaßnahmen."
+                },
+                {
+                  question: "Wie funktioniert die Montage und Installation?",
+                  answer: "Die komplette Projektabwicklung inklusive fachgerechter Montage wird von unserem Team international koordiniert. Wir stellen sicher, dass jede Leuchte perfekt in Ihr Ambiente integriert wird."
                 },
                 {
                   question: "Wie funktioniert die Zusammenarbeit bei internationalen Projekten?",
-                  answer: "Wir haben langjährige Erfahrung mit internationalen Projekten. Von der ersten Beratung über die Fertigung bis zur Montage koordinieren wir alles zentral. Wir arbeiten mit zuverlässigen Partnern zusammen und stellen eine reibungslose Abwicklung sicher."
-                },
-                {
-                  question: "Können Sie Leuchten nach unseren eigenen Entwürfen fertigen?",
-                  answer: "Absolut. Wir fertigen Leuchten nach Ihren individuellen Entwürfen und Spezifikationen. Unsere Experten prüfen die Machbarkeit, optimieren technische Details und realisieren Ihre Vision in höchster Qualität."
+                  answer: "Wir verfügen über langjährige Erfahrung in internationalen Projekten und komplexen Projektstrukturen. Mithilfe verlässlicher Partner und modernster Planungssoftware koordinieren wir Kommunikation und Abläufe zentral – effizient, transparent und für alle Beteiligten nachvollziehbar. Auf Wunsch übernimmt ein erfahrenes Montageteam vor Ort die fachgerechte Installation und sorgt für eine präzise Umsetzung bis ins Detail."
                 }
               ].map((faq, index) => (
                 <div
@@ -745,7 +689,7 @@ function App() {
                 href="#kontakt"
                 className="inline-block bg-[#A87B00] text-white px-10 md:px-14 py-4 md:py-5 rounded-full font-antonio uppercase tracking-[0.2em] text-sm md:text-base font-bold hover:bg-[#003324] hover:scale-[1.02] transition-all duration-300 shadow-xl"
               >
-                Noch Fragen? Kontaktieren Sie uns
+                NOCH FRAGEN?
               </a>
             </div>
           </div>
@@ -780,7 +724,7 @@ function App() {
               {/* Photo below headline */}
               <div className="rounded-2xl md:rounded-3xl overflow-hidden shadow-xl">
                 <img
-                  src="/images/kontakt-image.webp"
+                  src="/images/gastro_Bild_25.webp"
                   alt="JUMA Kontakt"
                   className="w-full h-auto object-cover"
                 />
@@ -853,31 +797,30 @@ function App() {
       <footer className="py-16 bg-[#FFFFF0] border-t border-[#003324]/5">
         <div className="container mx-auto px-6 md:px-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            {/* Logo & Handgefertigt - Links */}
+            {/* Logo & Catch Phrase - Links */}
             <div className="flex flex-col items-center md:items-start gap-3">
               <div className="flex items-center space-x-4">
                 <div className="flex items-center justify-center h-8 md:h-10">
-                  <img src="/assets/brand/Monogram.webp" alt="JUMA Monogram" className="h-full object-contain opacity-40" />
-                </div>
-                <div className="h-6 md:h-8">
-                  <img
-                    src="/assets/brand/Wordmark.webp"
-                    alt="JUMA"
-                    className="h-full object-contain opacity-40"
-                    style={{ filter: 'brightness(0) saturate(100%) invert(12%) sepia(34%) saturate(1204%) hue-rotate(116deg) brightness(95%) contrast(101%)' }}
-                  />
+                  <img src="/images/gastro_Bild_26.webp" alt="JUMA Logo" className="h-full object-contain opacity-40" />
                 </div>
               </div>
               <div className="text-[10px] tracking-[0.3em] uppercase opacity-40 font-bold text-[#003324]">
-                Handgefertigt seit 1967.
+                Leuchten und Licht seit 1967.
               </div>
             </div>
 
-            {/* Links - Rechts */}
-            <div className="flex items-center md:items-start">
+            {/* Impressum/Datenschutz - Mitte */}
+            <div className="flex items-center">
               <div className="flex space-x-8 sm:space-x-12 text-[10px] tracking-[0.3em] uppercase opacity-40 font-bold text-[#003324]">
                 <a href="#" className="hover:text-[#A87B00] transition-colors">Impressum</a>
                 <a href="#" className="hover:text-[#A87B00] transition-colors">Datenschutz</a>
+              </div>
+            </div>
+
+            {/* Website - Rechts */}
+            <div className="flex items-center">
+              <div className="text-[10px] tracking-[0.3em] uppercase opacity-40 font-bold text-[#003324]">
+                <a href="https://www.juma-leuchten.at" target="_blank" rel="noopener noreferrer" className="hover:text-[#A87B00] transition-colors">www.juma-leuchten.at</a>
               </div>
             </div>
           </div>
